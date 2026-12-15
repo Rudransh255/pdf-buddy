@@ -912,11 +912,13 @@ button:active:enabled:not(.cord-handle) { transform: scale(.97); }
 .scene-svg * { transition: fill .3s; }
 .scene-night, [data-theme="dark"] .scene-day { display: none; }
 [data-theme="dark"] .scene-night { display: block; }
-.steam { animation: steam 2.4s steps(5) infinite; }
-@keyframes steam {
-  from { opacity: .92; transform: translateY(2px); }
-  to { opacity: 0; transform: translateY(-13px); }
+.cat-eye { transform-box: fill-box; transform-origin: center; animation: blink 4s steps(1) infinite; }
+@keyframes blink {
+  95% { transform: scaleY(.2); }
+  99% { transform: scaleY(1); }
 }
+.sparkles { animation: twinkle 2s steps(3) infinite alternate; }
+@keyframes twinkle { to { opacity: .35; } }
 @media (hover: hover) {
   .btn.primary:hover:enabled, .reset-btn:hover:enabled, .send:hover:enabled {
     transform: translate(-1px, -1px); box-shadow: 4px 4px 0 var(--shadow-color);

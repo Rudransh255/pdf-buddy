@@ -1,6 +1,8 @@
 import { useState, useRef, useEffect } from "react";
 import DOMPurify from "dompurify";
 import { mathMarkdown } from "./mathMarkdown.js";
+import { useCompanion } from "./companionState.js";
+import Companion from "./Companion.jsx";
 import ReadingLamp from "./ReadingLamp.jsx";
 import { Sketch, StudyArt } from "./StudyArt.jsx";
 import "./App.css";
@@ -184,6 +186,7 @@ function MathText({
   return <div ref={ref} className="mathtext" />;
 }
 export default function App() {
+  const [companion, changeCompanion] = useCompanion();
   const [darkMode, setDarkMode] = useState(() => document.documentElement.dataset.theme === "dark");
   function toggleTheme() {
     const theme = darkMode ? "light" : "dark";
@@ -959,6 +962,7 @@ ${katexCss}<style>
               <p>PDF files are stored temporarily during processing. The search index expires after about an hour of inactivity. Questions and relevant excerpts are sent to Groq. Notebook entries are saved in this browser.</p>
               <button className="btn" popoverTarget="privacy-note" popoverTargetAction="hide">Close</button>
             </div>
+            <Companion {...companion} change={changeCompanion} />
           </div>
         </div>
         <ReadingLamp dark={darkMode} onToggle={toggleTheme} />
@@ -1088,7 +1092,7 @@ ${katexCss}<style>
           {staleChat && !pdfLoaded && <p className="topic-note">Showing your previous conversation. Re-upload the PDF to ask new questions.</p>}
           <div className="chat-scroll">
             {chat.length === 0 && <div className="helper-empty welcome">
-                <StudyArt />
+                <StudyArt {...companion} />
                 <h3>{pdfLoaded ? "What would you like to know?" : <>Let’s study <em>together.</em></>}</h3>
                 <p>{pdfLoaded ? "Ask a question to find answers in your PDF." : "Bring a PDF. Ask questions, practice with quizzes and keep your notes together."}</p>
                 {!pdfLoaded && <button className="btn primary" disabled={uploadPct !== null} onClick={() => pdfInputRef.current?.click()}>

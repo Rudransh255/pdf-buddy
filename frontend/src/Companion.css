@@ -1,0 +1,62 @@
+﻿.buddy-toggle, #buddies button:not(.btn) {
+  color: var(--text); font: bold 11px var(--mono); background: var(--paper);
+  border: 1px solid var(--line); cursor: pointer;
+}
+.buddy-toggle {
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  height: 44px; padding: 0 11px 0 6px;
+}
+.buddy-toggle svg:first-child { width: 36px; }
+.buddy-toggle:hover, .buddy-toggle:has(+ :popover-open) { border-color: var(--green); background: var(--green-soft); }
+#buddies {
+  position: fixed; inset: 72px max(12px, calc(3vw + 92px)) auto auto; margin: 0;
+  width: min(310px, 100vw - 24px); max-height: calc(100dvh - 90px);
+  background: var(--paper); border: 1px solid var(--shadow-color);
+  box-shadow: 4px 4px var(--shadow-color); padding: 16px; color: var(--text);
+}
+#buddies:popover-open { animation: reveal .18s ease-out; }
+#buddies header { display: flex; justify-content: space-between; align-items: center; font: bold 15px var(--mono); }
+#buddies header button { width: 28px; height: 28px; font-size: 18px; }
+.pet-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 7px; margin-top: 12px; }
+#buddies .pet-grid button { display: grid; justify-items: center; padding: 4px 0 8px; }
+.pet-grid svg { width: 48px; }
+#buddies .pet-grid [aria-pressed="true"] { background: var(--green-soft); border-color: var(--green); box-shadow: inset 0 0 0 1px var(--green); }
+#buddies button:hover:not(.btn) { border-color: var(--primary); }
+#buddies p { font: 14px/1.5 var(--sans); margin: 13px 0; }
+.pet-actions { display: flex; gap: 8px; }
+.pet-actions .btn { flex: 1; padding: 10px 4px; font-size: 12px; }
+.walker {
+  position: fixed; z-index: 45; width: 68px; height: 64px;
+  background: transparent; border: 0; padding: 0; cursor: grab;
+  user-select: none; touch-action: none;
+}
+.walker:active { cursor: grabbing; }
+.walker svg { display: block; width: 100%; pointer-events: none; filter: drop-shadow(0 3px 0 #181c2040); }
+.walker[data-moving="true"] svg { animation: toddle .46s steps(4) infinite; }
+.walker:hover svg { transform: translateY(-3px); }
+@keyframes toddle {
+  0%,100% { transform: rotate(-5deg); }
+  25%,75% { transform: translateY(-5px); }
+  50% { transform: rotate(5deg); }
+}
+.pet-heart, .pet-ball { pointer-events: none; }
+.pet-heart {
+  position: absolute; left: 50%; top: 0; transform: translate(-50%, -55%);
+  font: bold 30px/1 var(--mono); color: #e54846; text-shadow: 1px 2px #632822;
+  animation: affection .9s ease-out forwards;
+}
+@keyframes affection { to { transform: translate(-50%,-130%); opacity: 0; } }
+.pet-ball {
+  position: fixed; z-index: 44; width: 22px; height: 22px;
+  background: linear-gradient(135deg,#ef714e 40%,#ffe79b 40% 60%,#ef714e 60%);
+  border-radius: 50%; border: 2px solid #4c3026; box-shadow: 0 3px #16161044;
+  animation: bounce .45s ease-in infinite alternate;
+}
+@keyframes bounce { from { transform: translateY(-22px); } }
+@media(max-width:980px) {
+  .topbar .brand { margin-right: 110px; }
+  .buddy-toggle { position: absolute; top: 13px; right: 54px; width: 44px; padding: 0; }
+  .buddy-toggle span, .buddy-toggle svg:last-child { display: none; }
+  #buddies { top: 63px; right: 12px; }
+  .walker { width: 54px; height: 50px; }
+}
