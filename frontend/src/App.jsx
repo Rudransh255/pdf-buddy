@@ -1,6 +1,6 @@
 import { useState, useRef, useEffect } from "react";
 import DOMPurify from "dompurify";
-import { marked } from "marked";
+import { mathMarkdown } from "./mathMarkdown.js";
 import "./App.css";
 const API = import.meta.env.VITE_API_URL || "http://127.0.0.1:8000";
 const SID_KEY = "pdfBuddySessionId";
@@ -134,13 +134,9 @@ async function idbDeleteImage(id) {
     tx.onerror = () => resolve();
   });
 }
-marked.setOptions({
-  gfm: true,
-  breaks: true
-});
 function mdToHtml(src) {
   try {
-    return marked.parse(src || "");
+    return mathMarkdown.parse(src || "");
   } catch {
     return src || "";
   }
@@ -160,17 +156,20 @@ const MATH_DELIMITERS = [{
 }];
 // markdown → sanitized HTML with math rendered (for print/export output);
 // falls back to raw delimiters when KaTeX hasn't loaded
-function mdBlock(src) {
-  const div = document.createElement("div");
-  div.innerHTML = DOMPurify.sanitize(mdToHtml(src || ""));
+function renderMarkdown(element, src) {
+  element.innerHTML = DOMPurify.sanitize(mdToHtml(src));
   if (window.renderMathInElement) {
     try {
-      window.renderMathInElement(div, {
+      window.renderMathInElement(element, {
         delimiters: MATH_DELIMITERS,
         throwOnError: false
       });
     } catch {}
   }
+}
+function mdBlock(src) {
+  const div = document.createElement("div");
+  renderMarkdown(div, src);
   return div.innerHTML;
 }
 function MathText({
@@ -178,17 +177,7 @@ function MathText({
 }) {
   const ref = useRef(null);
   useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    el.innerHTML = DOMPurify.sanitize(mdToHtml(text || ""));
-    if (window.renderMathInElement) {
-      try {
-        window.renderMathInElement(el, {
-          delimiters: MATH_DELIMITERS,
-          throwOnError: false
-        });
-      } catch {}
-    }
+    if (ref.current) renderMarkdown(ref.current, text);
   }, [text]);
   return <div ref={ref} className="mathtext" />;
 }
