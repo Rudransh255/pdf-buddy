@@ -1,6 +1,8 @@
 import { useState, useRef, useEffect } from "react";
 import DOMPurify from "dompurify";
 import { mathMarkdown } from "./mathMarkdown.js";
+import ReadingLamp from "./ReadingLamp.jsx";
+import { Sketch, StudyArt } from "./StudyArt.jsx";
 import "./App.css";
 const API = import.meta.env.VITE_API_URL || "http://127.0.0.1:8000";
 const SID_KEY = "pdfBuddySessionId";
@@ -182,6 +184,13 @@ function MathText({
   return <div ref={ref} className="mathtext" />;
 }
 export default function App() {
+  const [darkMode, setDarkMode] = useState(() => document.documentElement.dataset.theme === "dark");
+  function toggleTheme() {
+    const theme = darkMode ? "light" : "dark";
+    document.documentElement.dataset.theme = theme;
+    setDarkMode(!darkMode);
+    try { localStorage.setItem("pdfbuddy-theme", theme); } catch { /* Session only */ }
+  }
   const [file, setFile] = useState(null);
   const [pdfLoaded, setPdfLoaded] = useState(false);
   const [pageCount, setPageCount] = useState(1);
@@ -908,18 +917,15 @@ ${katexCss}<style>
       {}
       <header className="topbar">
         <div className="brand">
-          <span className="logo">
-            <svg viewBox="0 0 48 48" width="38" height="38" aria-hidden="true">
-              <path d="M14 6 h13 l9 9 v21 a5 5 0 0 1 -5 5 H14 a5 5 0 0 1 -5 -5 V11 a5 5 0 0 1 5 -5 z" fill="#2f6b4e" />
-              <path d="M27 6 v9 h9" fill="#fff" opacity="0.28" />
-              <circle cx="18.5" cy="29" r="2.1" fill="#fff" />
-              <circle cx="24" cy="29" r="2.1" fill="#fff" />
-              <circle cx="29.5" cy="29" r="2.1" fill="#fff" />
+          <span className="logo" aria-hidden="true">
+            <svg viewBox="0 0 44 44" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinejoin="round">
+              <path d="M4 10q9-2 18 5 9-7 18-5v24q-10-2-18 4-8-6-18-4Z" fill="currentColor"/>
+              <path d="M22 16v20M10 20q5 0 8 3m-8 3q5 0 8 3M34 20q-5 0-8 3m8 3q-5 0-8 3" stroke="var(--paper)" strokeLinecap="round"/>
             </svg>
           </span>
           <div>
             <h1>PDF <span>Buddy</span> {pdfLoaded && <em className="pages-pill">{pageCount} {pageCount === 1 ? "page" : "pages"}</em>}</h1>
-            <p className={uploadError ? "doc-status err" : "doc-status"}>Active document: {uploadStatus}</p>
+            <p className={uploadError ? "doc-status err" : "doc-status"} role="status">{uploadStatus}</p>
             {docs.length > 0 && <div className="doc-chips">
                 {docs.map((d, i) => <span className="doc-chip" key={i} title={d}>{d}</span>)}
               </div>}
@@ -943,20 +949,29 @@ ${katexCss}<style>
           }
         }} />
           <div className="top-btns">
-            <button className={docs.length === 0 && uploadPct === null ? "btn primary attention" : "btn primary"} onClick={() => pdfInputRef.current?.click()} disabled={uploadPct !== null}>
-              {uploadPct !== null ? <><span className="btn-spinner" />Uploading {uploadPct}%</> : docs.length > 0 ? "+ Add PDF" : "Upload PDF"}
+            <button className="btn ghost reset-btn" onClick={reset} disabled={uploadPct !== null || chatLoading || quizLoading || cardLoading}>Reset</button>
+            <button className="btn primary" onClick={() => pdfInputRef.current?.click()} disabled={uploadPct !== null}>
+              {uploadPct !== null ? <><span className="btn-spinner" />Uploading {uploadPct}%</> : <>
+                <svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <path d="M10 13V3m-4 4 4-4 4 4M3 12v4a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-4"/>
+                </svg>
+                {docs.length ? "Add PDF" : "Upload PDF"}
+              </>}
             </button>
-            <button className="btn ghost" onClick={reset}>Reset</button>
+            <button className="info-btn" aria-label="How your data is used" popoverTarget="privacy-note">i</button>
+            <div id="privacy-note" popover="auto">
+              <strong>How your data is used</strong>
+              <p>PDF files are stored temporarily during processing. The search index expires after about an hour of inactivity. Questions and relevant excerpts are sent to Groq. Notebook entries are saved in this browser.</p>
+              <button className="btn" popoverTarget="privacy-note" popoverTargetAction="hide">Close</button>
+            </div>
           </div>
-          <p className="data-note">
-            PDFs are processed in server memory only — never saved to disk — and auto-deleted after ~1 hour idle or on Reset. Excerpts are sent to Groq to answer questions. Notes &amp; chat stay in this browser.
-          </p>
         </div>
+        <ReadingLamp dark={darkMode} onToggle={toggleTheme} />
       </header>
 
       <nav className="mobile-nav">
-        <button className={mobileView === "helper" ? "mnav on" : "mnav"} onClick={() => setMobileView("helper")}>Helper</button>
-        <button className={mobileView === "chat" ? "mnav on" : "mnav"} onClick={() => setMobileView("chat")}>AI Agent</button>
+        <button className={mobileView === "helper" ? "mnav on" : "mnav"} onClick={() => setMobileView("helper")}>Study tools</button>
+        <button className={mobileView === "chat" ? "mnav on" : "mnav"} onClick={() => setMobileView("chat")}>Chat</button>
         <button className={mobileView === "notebook" ? "mnav on" : "mnav"} onClick={() => setMobileView("notebook")}>Notebook</button>
       </nav>
 
@@ -964,7 +979,7 @@ ${katexCss}<style>
         {}
         <section className="panel panel-helper">
           <div className="panel-head">
-            <h2 className="panel-title">Helper</h2>
+            <h2 className="panel-title">Study tools</h2>
           </div>
 
           <div className="seg">
@@ -988,10 +1003,10 @@ ${katexCss}<style>
                 </div>}
               {pdfLoaded && lastQuestion && <p className="topic-note">Focused on your last question: <span>{lastQuestion}</span></p>}
               {!pdfLoaded ? <div className="helper-empty">
-                  <span className="empty-icon">?</span>
-                  <p>Upload a PDF and the Helper will turn it into multiple-choice questions you can test yourself with.</p>
+                  <Sketch />
+                  <h3>Test yourself</h3><p>Upload a PDF to generate five multiple-choice questions.</p>
                 </div> : quiz.length === 0 && !quizLoading ? <div className="helper-empty">
-                  <span className="empty-icon">?</span>
+                  <Sketch />
                   <p>Ready when you are. Generate a quiz to get four questions drawn from your document.</p>
                 </div> : null}
               {quiz.map((item, qi) => {
@@ -1033,10 +1048,10 @@ ${katexCss}<style>
                 </div>}
               {pdfLoaded && lastQuestion && <p className="topic-note">Focused on your last question: <span>{lastQuestion}</span></p>}
               {!pdfLoaded ? <div className="helper-empty">
-                  <span className="empty-icon">▤</span>
-                  <p>Upload a PDF and the Helper will build two-sided study cards — question on the front, answer on the back.</p>
+                  <Sketch />
+                  <h3>Practice recall</h3><p>Upload a PDF to make a deck of flashcards.</p>
                 </div> : cards.length === 0 && !cardLoading ? <div className="helper-empty">
-                  <span className="empty-icon">▤</span>
+                  <Sketch />
                   <p>Generate flashcards to build a study deck from your document.</p>
                 </div> : null}
               {cards.map((card, ci) => {
@@ -1067,7 +1082,7 @@ ${katexCss}<style>
         {}
         <section className="panel panel-chat">
           <div className="panel-head row">
-            <h2 className="panel-title">AI Agent</h2>
+            <h2 className="panel-title">Chat</h2>
             {chat.length > 0 && <button className="tool-btn" onClick={() => {
             setChat([]);
             setLastQuestion("");
@@ -1077,19 +1092,13 @@ ${katexCss}<style>
           </div>
           {staleChat && !pdfLoaded && <p className="topic-note">Showing your previous conversation. Re-upload the PDF to ask new questions.</p>}
           <div className="chat-scroll">
-            {chat.length === 0 && <div className="helper-empty">
-                <span className="empty-icon">
-                  <svg viewBox="0 0 24 24" width="26" height="26" fill="none" aria-hidden="true">
-                    <path d="M4 5.5A1.5 1.5 0 0 1 5.5 4h13A1.5 1.5 0 0 1 20 5.5v9a1.5 1.5 0 0 1-1.5 1.5H9l-4 4v-4H5.5A1.5 1.5 0 0 1 4 14.5z" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" />
-                    <circle cx="9" cy="10" r="1.1" fill="currentColor" />
-                    <circle cx="12" cy="10" r="1.1" fill="currentColor" />
-                    <circle cx="15" cy="10" r="1.1" fill="currentColor" />
-                  </svg>
-                </span>
-                {pdfLoaded ? <p>Ask anything about your PDF — answers come straight from its pages.</p> : <>
-                    <p>Upload a PDF first — then ask it anything here.</p>
-                    <button className="btn primary sm" onClick={() => pdfInputRef.current?.click()}>Upload PDF</button>
-                  </>}
+            {chat.length === 0 && <div className="helper-empty welcome">
+                <StudyArt />
+                <h3>{pdfLoaded ? "What would you like to know?" : <>Let’s study <em>together.</em></>}</h3>
+                <p>{pdfLoaded ? "Ask a question to find answers in your PDF." : "Bring a PDF. Ask questions, practice with quizzes and keep your notes together."}</p>
+                {!pdfLoaded && <button className="btn primary" disabled={uploadPct !== null} onClick={() => pdfInputRef.current?.click()}>
+                  {uploadPct !== null ? uploadStatus : "Choose a PDF"} <span aria-hidden="true">&rarr;</span>
+                </button>}
               </div>}
             {chat.map((m, i) => <div key={i} className={m.role === "user" ? "bubble user" : "bubble bot"}>
                 <MathText text={m.content} />
@@ -1104,14 +1113,14 @@ ${katexCss}<style>
             <div ref={chatEndRef} />
           </div>
           <div className="suggest-row">
-            {["Key facts", "Methodology", "Explain basic concepts"].map(s => <button key={s} className="chip" onClick={() => setMessage(s)}>{s}</button>)}
+            {["Key facts", "Summarize", "Explain concepts"].map(s => <button key={s} className="chip" disabled={!pdfLoaded} onClick={() => { setMessage(s); chatInputRef.current?.focus(); }}>{s}</button>)}
           </div>
           <div className="chat-input">
             {mention && <div className="mention-pop" role="listbox" aria-label="Mention a PDF">
                 <div className="mention-title">Ask a specific PDF</div>
                 {mention.matches.map((d, i) => <button key={d} role="option" aria-selected={i === mention.index} className={i === mention.index ? "mention-item on" : "mention-item"} onMouseDown={e => e.preventDefault()} onClick={() => pickMention(d)}>{d}</button>)}
               </div>}
-            <input ref={chatInputRef} placeholder={docs.length > 1 ? "Ask a question… type @ to target one PDF" : "Ask any question about active pages…"} value={message} onChange={onChatChange} onKeyDown={onChatKeyDown} onBlur={() => setMention(null)} disabled={!pdfLoaded} />
+            <input ref={chatInputRef} aria-label="Ask about your PDFs" placeholder={docs.length > 1 ? "Ask a question… type @ to target one PDF" : "Ask a question about your PDF…"} value={message} onChange={onChatChange} onKeyDown={onChatKeyDown} onBlur={() => setMention(null)} disabled={!pdfLoaded} />
             <button className="send" aria-label="Send message" onClick={sendMessage} disabled={!pdfLoaded || !message.trim() || chatLoading}>↑</button>
           </div>
         </section>
@@ -1119,7 +1128,7 @@ ${katexCss}<style>
         {}
         <section className="panel panel-notebook">
           <div className="panel-head row">
-            <h2 className="panel-title">My Notebook</h2>
+            <h2 className="panel-title">Notebook</h2>
             <button className="tool-btn" onClick={() => imageInputRef.current?.click()}>Insert Image</button>
             <input type="file" accept="image/*" ref={imageInputRef} onChange={onPickImage} hidden />
           </div>
@@ -1165,8 +1174,8 @@ ${katexCss}<style>
                   </div>)}
               </div>}
             {savedItems.length === 0 && <div className="helper-empty">
-                <span className="empty-icon">✎</span>
-                <p>No notes yet. Write below and press Enter — or save quizzes, answers, and images from the other panels.</p>
+                <Sketch note />
+                <h3>Make it yours</h3><p>Write a note below or save answers, quizzes and images here.</p>
               </div>}
           </div>
 
