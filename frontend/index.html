@@ -2,17 +2,15 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cpath d='M14 6 h13 l9 9 v21 a5 5 0 0 1 -5 5 H14 a5 5 0 0 1 -5 -5 V11 a5 5 0 0 1 5 -5 z' fill='%23b64625'/%3E%3Cpath d='M27 6 v9 h9' fill='%23fff' opacity='0.28'/%3E%3Ccircle cx='18.5' cy='29' r='2.1' fill='%23fff'/%3E%3Ccircle cx='24' cy='29' r='2.1' fill='%23fff'/%3E%3Ccircle cx='29.5' cy='29' r='2.1' fill='%23fff'/%3E%3C/svg%3E" />
+    <link rel="icon" href="/book.svg" type="image/svg+xml" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>PDF Buddy</title>
+    <link rel="preload" href="/fonts/SpaceMono-Bold-latin.ttf" as="font" type="font/ttf" crossorigin />
     <script>
       try {
         document.documentElement.dataset.theme = localStorage.getItem("pdfbuddy-theme") === "dark" ? "dark" : "light";
       } catch {}
     </script>
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400..700&amp;family=Fraunces:ital,wght@0,500..700;1,500..700&amp;display=swap" />
     <!-- KaTeX for rendering LaTeX math in chat answers -->
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css" crossorigin="anonymous" />
     <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js" crossorigin="anonymous"></script>

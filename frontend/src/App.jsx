@@ -917,14 +917,9 @@ ${katexCss}<style>
       {}
       <header className="topbar">
         <div className="brand">
-          <span className="logo" aria-hidden="true">
-            <svg viewBox="0 0 44 44" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinejoin="round">
-              <path d="M4 10q9-2 18 5 9-7 18-5v24q-10-2-18 4-8-6-18-4Z" fill="currentColor"/>
-              <path d="M22 16v20M10 20q5 0 8 3m-8 3q5 0 8 3M34 20q-5 0-8 3m8 3q-5 0-8 3" stroke="var(--paper)" strokeLinecap="round"/>
-            </svg>
-          </span>
+          <img className="logo" src="/book.svg" alt="" width="40" height="40" />
           <div>
-            <h1>PDF <span>Buddy</span> {pdfLoaded && <em className="pages-pill">{pageCount} {pageCount === 1 ? "page" : "pages"}</em>}</h1>
+            <h1>PDF Buddy {pdfLoaded && <em className="pages-pill">{pageCount} {pageCount === 1 ? "page" : "pages"}</em>}</h1>
             <p className={uploadError ? "doc-status err" : "doc-status"} role="status">{uploadStatus}</p>
             {docs.length > 0 && <div className="doc-chips">
                 {docs.map((d, i) => <span className="doc-chip" key={i} title={d}>{d}</span>)}
@@ -979,7 +974,7 @@ ${katexCss}<style>
         {}
         <section className="panel panel-helper">
           <div className="panel-head">
-            <h2 className="panel-title">Study tools</h2>
+            <h2 className="panel-title"><span aria-hidden="true">01</span> Study tools</h2>
           </div>
 
           <div className="seg">
@@ -1082,7 +1077,7 @@ ${katexCss}<style>
         {}
         <section className="panel panel-chat">
           <div className="panel-head row">
-            <h2 className="panel-title">Chat</h2>
+            <h2 className="panel-title"><span aria-hidden="true">02</span> Chat</h2>
             {chat.length > 0 && <button className="tool-btn" onClick={() => {
             setChat([]);
             setLastQuestion("");
@@ -1128,7 +1123,7 @@ ${katexCss}<style>
         {}
         <section className="panel panel-notebook">
           <div className="panel-head row">
-            <h2 className="panel-title">Notebook</h2>
+            <h2 className="panel-title"><span aria-hidden="true">03</span> Notebook</h2>
             <button className="tool-btn" onClick={() => imageInputRef.current?.click()}>Insert Image</button>
             <input type="file" accept="image/*" ref={imageInputRef} onChange={onPickImage} hidden />
           </div>
